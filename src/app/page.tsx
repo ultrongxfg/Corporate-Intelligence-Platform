@@ -1,89 +1,125 @@
 import Link from "next/link";
+import {
+  Activity,
+  ArrowUpRight,
+  BarChart3,
+  Building2,
+  Database,
+} from "lucide-react";
+
 import { CompanyCard } from "@/components/companies/CompanyCard";
 import { companyService } from "@/lib/services/companyService";
 
 export default function HomePage() {
   const companies = companyService.listCompanies();
 
+  const stats = [
+    {
+      label: "Companies tracked",
+      value: String(companies.length),
+      icon: Building2,
+    },
+    {
+      label: "Industries covered",
+      value: String(new Set(companies.map((company) => company.industry)).size),
+      icon: BarChart3,
+    },
+    { label: "Company data points", value: "50+", icon: Database },
+    { label: "API endpoints", value: "2", icon: Activity },
+  ];
+
   return (
-    <>
-      <section className="border-b border-slate-200 bg-white">
-        <div className="container-app py-16 sm:py-24">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="mb-4 text-sm font-semibold uppercase tracking-wider text-brand-600">
-              Corporate Intelligence Platform
-            </p>
-            <h1 className="mb-6 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
-              Actionable insights for{" "}
-              <span className="text-brand-600">enterprise decisions</span>
+    <main className="space-y-8 pb-12">
+      <section className="relative overflow-hidden rounded-2xl border border-[var(--border-app)] bg-[var(--bg-surface)]">
+        <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[var(--accent)] opacity-[0.08] blur-3xl" />
+        <div className="relative px-7 py-12 sm:px-12 sm:py-16">
+          <div className="max-w-3xl">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--border-app)] px-3 py-1.5">
+              <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
+              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+                Corporate Intelligence Platform
+              </span>
+            </div>
+
+            <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-6xl">
+              Research companies.
+              <span className="mt-1 block text-[var(--accent)]">
+                Understand markets.
+              </span>
             </h1>
-            <p className="mb-8 text-lg leading-relaxed text-slate-600">
-              Explore company profiles, financial metrics, and leadership data
-              to drive smarter business intelligence across your organization.
+            <p className="mt-6 max-w-xl text-base leading-7 text-[var(--text-secondary)] sm:text-lg">
+              Explore company profiles, financial metrics and leadership data
+              in one focused research workspace.
             </p>
-            <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+
+            <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href="/companies"
-                className="inline-flex items-center rounded-lg bg-brand-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
+                className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-slate-950 transition-opacity hover:opacity-85"
               >
-                Browse Companies
+                Explore companies
+                <ArrowUpRight size={16} />
               </Link>
               <a
                 href="/api/companies"
-                className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
+                className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-app)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-page)]"
               >
                 Browse API
+                <ArrowUpRight size={16} />
               </a>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="border-b border-slate-200 bg-slate-900">
-        <div className="container-app grid grid-cols-2 gap-8 py-10 sm:grid-cols-4">
-          {[
-            { label: "Companies Tracked", value: String(companies.length) },
-            {
-              label: "Industries Covered",
-              value: String(new Set(companies.map((c) => c.industry)).size),
-            },
-            { label: "Data Points", value: "50+" },
-            { label: "API Endpoints", value: "2" },
-          ].map((stat) => (
-            <div key={stat.label} className="text-center">
-              <p className="text-2xl font-bold text-white">{stat.value}</p>
-              <p className="mt-1 text-sm text-slate-400">{stat.label}</p>
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Platform statistics">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <div
+              key={stat.label}
+              className="rounded-xl border border-[var(--border-app)] bg-[var(--bg-surface)] p-5"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm text-[var(--text-secondary)]">{stat.label}</p>
+                <span className="rounded-lg bg-[var(--bg-page)] p-2 text-[var(--accent)]">
+                  <Icon size={18} strokeWidth={1.8} />
+                </span>
+              </div>
+              <p className="mt-4 text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+                {stat.value}
+              </p>
             </div>
+          );
+        })}
+      </section>
+
+      <section>
+        <div className="mb-6 flex items-end justify-between gap-4">
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+              Research universe
+            </p>
+            <h2 className="text-2xl font-bold text-[var(--text-primary)]">
+              Featured companies
+            </h2>
+            <p className="mt-2 text-sm text-[var(--text-secondary)]">
+              Select a company to open its intelligence profile.
+            </p>
+          </div>
+          <Link
+            href="/companies"
+            className="hidden items-center gap-1 text-sm font-semibold text-[var(--accent)] hover:opacity-80 sm:inline-flex"
+          >
+            View all <ArrowUpRight size={15} />
+          </Link>
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {companies.map((company) => (
+            <CompanyCard key={company.id} company={company} />
           ))}
         </div>
       </section>
-
-      <section className="py-16">
-        <div className="container-app">
-          <div className="mb-10 flex items-end justify-between">
-            <div>
-              <h2 className="text-2xl font-bold text-slate-900">
-                Featured Companies
-              </h2>
-              <p className="mt-2 text-slate-600">
-                Select a company to view its full intelligence profile.
-              </p>
-            </div>
-            <Link
-              href="/companies"
-              className="hidden text-sm font-medium text-brand-600 hover:text-brand-700 sm:block"
-            >
-              View all →
-            </Link>
-          </div>
-
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {companies.map((company) => (
-              <CompanyCard key={company.id} company={company} />
-            ))}
-          </div>
-        </div>
-      </section>
-    </>
+    </main>
   );
 }
